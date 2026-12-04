@@ -16,17 +16,18 @@ An LSPosed module that restores MIUI's legacy “unimportant notifications” on
 ## 环境
 
 - HyperOS 4 / OS4（Android 17），已在 Xiaomi 17 Pro Max 验证。
-- LSPosed（Xposed API 93+）。
+- LSPosed 需支持 libxposed Modern API 101+（`targetApiVersion=102`，推荐使用支持 API 102 的最新版）；仅支持 legacy API 82 的旧框架无法加载本模块。
 - 作用域：`com.android.systemui`、`com.android.settings`。
 - 不需要系统签名，也不需要 adb。
 
 ## 安装
 
-1. 在 LSPosed 管理器中安装并启用本模块，作用域勾选 `com.android.systemui` 和 `com.android.settings`。
-2. 重启手机（或至少重启 SystemUI / Settings）。
-3. 打开 设置 → 通知与状态栏 → 底部「不重要通知」，确认「启用不重要通知」已打开。
+1. 安装 APK（0.5.0 及之后版本签名一致，可直接覆盖升级）。
+2. 在 LSPosed 管理器中启用本模块，作用域勾选 `com.android.systemui` 和 `com.android.settings`。
+3. 重启手机（或至少重启 SystemUI / Settings）。
+4. 打开 设置 → 通知与状态栏 → 底部「不重要通知」，确认「启用不重要通知」已打开。
 
-> 0.4.5 起包名为 `io.github.soulpursuit.notimportant`，可直接覆盖升级；0.4.4 及更早版本使用旧包名，需先卸载再安装。规则保存在系统设置中，正常升级不会丢失。
+> 0.6.0 起模块入口迁移到 `META-INF/xposed/java_init.list`（Modern API）。0.4.5 起包名为 `io.github.soulpursuit.notimportant`，可直接覆盖升级；0.4.4 及更早版本使用旧包名，需先卸载再安装。规则保存在系统设置中，正常升级不会丢失。
 
 ## 使用
 
@@ -51,6 +52,18 @@ An LSPosed module that restores MIUI's legacy “unimportant notifications” on
 - 许可证：GPL-3.0
 
 ## 更新日志
+
+### 0.6.1
+
+- 修复 OS4.0.8 上不重要通知 Heads-up 拦截失效：`VisualInterruptionDecisionProviderImpl$DecisionImpl` 构造器变为 `(String, boolean)`，旧代码按 3 参数构造会抛 `NoSuchMethodError`；现按运行时构造器签名自动适配。
+- 减少设置页进程中对 `MiuiBaseNotifUtil` 的无意义探测日志。
+- 功能、配置键与已有规则不变，可直接覆盖 0.5.0。
+
+### 0.6.0
+
+- 从 legacy Xposed API 82 迁移到 libxposed Modern API 102（`minApiVersion=101` / `targetApiVersion=102`）。
+- 入口改为 `META-INF/xposed/java_init.list`，作用域与模块描述改由 `META-INF/xposed/scope.list`、`android:description` 提供；旧的 `assets/xposed_init` 与相关 meta-data 已移除。
+- 功能、配置键与判定逻辑保持不变。
 
 ### 0.5.0
 
